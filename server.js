@@ -8,10 +8,18 @@ const port = Number(process.env.PORT || 3000);
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.m4a':'audio/mp4', '.webp':'image/webp' };
 
 const server = http.createServer((request, response) => {
-  const requested = decodeURIComponent((request.url || '/').split('?')[0]);
+  let requested;
+  try {
+    requested = decodeURIComponent((request.url || '/').split('?')[0]);
+  } catch {
+    response.writeHead(400);
+    response.end('Bad Request');
+    return;
+  }
   const relative = requested === '/' ? '/index.html' : requested;
   const file = path.resolve(root, `.${relative}`);
-  if (!file.startsWith(root)) { response.writeHead(403); response.end('Forbidden'); return; }
+  const pathFromRoot = path.relative(root, file);
+  if (pathFromRoot === '..' || pathFromRoot.startsWith(`..${path.sep}`) || path.isAbsolute(pathFromRoot)) { response.writeHead(403); response.end('Forbidden'); return; }
   fs.stat(file, (error, stat) => {
     const target = !error && stat.isFile() ? file : path.join(root, 'index.html');
     fs.readFile(target, (readError, data) => {
