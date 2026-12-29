@@ -62,3 +62,4 @@ Consulta la [política de seguridad](SECURITY.md) dependencias y acciones de Git
 - `.github/workflows/android.yml`: compilación automática de la APK.
 - `.github/dependabot.yml`: actualizaciones automáticas de Gradle y GitHub Actions.
 - `SECURITY.md`: proceso de reporte y prácticas de seguridad.
+> **Nota:** el `.gitignore` de este repositorio sigue el estándar universal de DC-LAB, adaptado a este proyecto conservando sus reglas específicas.
